@@ -322,6 +322,14 @@ package_cache_local = False
 # purposes.
 package_cache_same_device = False
 
+# Optionally fetch variants from a mounted S3 repository directly using rclone.
+# Supply the absolute mount path (UNC for a Windows network drive), the matching
+# named S3 remote and prefix, absolute executable and config_file paths, and
+# the read-only aws_profile and aws_region configured for that remote.
+# For example, mount="//server/share/packages", remote="reader:bucket/packages".
+# The empty mapping keeps filesystem copying for all variants.
+package_cache_rclone = {}
+
 # If > 0, spend up to this many seconds cleaning the cache every time the cache
 # is updated. This is a way to keep the cache size under control without having
 # to periodically run :option:`rez-pkg-cache --clean`. Set to -1 to disable.

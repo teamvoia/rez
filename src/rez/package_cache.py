@@ -29,6 +29,7 @@ from rez.vendor.progress.spinner import PixelSpinner
 from rez.utils.filesystem import forceful_rmtree, safe_listdir, safe_remove
 from rez.utils.colorize import ColorizedStreamHandler
 from rez.utils.logging_ import print_warning
+from rez.utils.rclone_package_payload import RclonePackagePayload
 from rez.packages import get_variant, Variant
 from rez.system import system
 from rez.utils.filesystem import rename
@@ -146,6 +147,10 @@ class PackageCache(object):
         Returns:
             int: The size in bytes of the variant root (may exceed buffer slightly).
         """
+        payload = RclonePackagePayload.from_root(variant_root, config.package_cache_rclone)
+        if payload is not None:
+            return payload.size()
+
         variant_size = 0
         seen_inodes = set()
         stack = [variant_root]
@@ -263,7 +268,8 @@ class PackageCache(object):
                 % variant.uri
             )
 
-        if not os.path.isdir(variant_root):
+        remote_payload = RclonePackagePayload.from_root(variant_root, config.package_cache_rclone)
+        if remote_payload is None and not os.path.isdir(variant_root):
             raise PackageCacheError(
                 "Not cached - variant %s root does not appear on disk: %s"
                 % (variant.uri, variant_root)
@@ -410,7 +416,10 @@ class PackageCache(object):
         th.start()
 
         try:
-            shutil.copytree(variant_root, rootpath)
+            if remote_payload is None:
+                shutil.copytree(variant_root, rootpath)
+            else:
+                remote_payload.copytree(rootpath)
         finally:
             still_copying = False
 

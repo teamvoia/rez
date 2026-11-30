@@ -319,6 +319,12 @@ class OptionalDict(Dict):
                 dict)
 
 
+class PackageCacheRclone(Setting):
+    schema = Or({}, {key: And(str, len) for key in
+                     ("mount", "remote", "executable", "config_file", "aws_profile", "aws_region")})
+    env_var_json_only = True
+
+
 class OptionalDictOrDictList(Setting):
     schema = Or(And(None, Use(lambda x: [])),
                 And(dict, Use(lambda x: [x])),
@@ -490,6 +496,7 @@ config_schema = Schema({
     "package_cache_during_build":                   Bool,
     "package_cache_local":                          Bool,
     "package_cache_same_device":                    Bool,
+    "package_cache_rclone":                         PackageCacheRclone,
     "package_cache_async":                          Bool,
     "color_enabled":                                ForceOrBool,
     "resolve_caching":                              Bool,

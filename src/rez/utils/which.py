@@ -7,6 +7,8 @@ from __future__ import annotations
 import os
 import sys
 
+from rez.utils.filesystem import resolve_file_path
+
 
 _default_pathext = '.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC'
 
@@ -75,7 +77,7 @@ def which(cmd: str, mode=os.F_OK | os.X_OK, path: str | None = None, env=None) -
             # executable on windows without an extension. If it is, see if its
             # target's extension matches any of the expected path extensions.
             #
-            realfile = os.path.realpath(os.path.join(normdir, cmd)).lower()
+            realfile = resolve_file_path(os.path.join(normdir, cmd)).lower()
             if any(realfile.endswith(x) for x in pathext):
                 files = [cmd]
             else:

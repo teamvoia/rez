@@ -45,7 +45,8 @@ with open(os.path.join(this_directory, 'README.md')) as f:
 
 setup(
     name="rez",
-    version=_rez_version,
+    # Python distribution metadata uses PEP 440 local version notation.
+    version=_rez_version.replace("-voia.", "+voia."),
     description=("A cross-platform packaging system that can build and "
                  "install multiple version of packages, and dynamically "
                  "configure resolved environments at runtime."),

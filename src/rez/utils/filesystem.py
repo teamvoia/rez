@@ -691,6 +691,22 @@ def _windows_realpath(path: str) -> str:
     return result
 
 
+def resolve_file_path(path: str) -> str:
+    """Resolve file links, including files on mounted Windows volumes."""
+    try:
+        return os.path.realpath(path)
+    except OSError as error:
+        # WinFsp mounts can reject GetFinalPathNameByHandle even when the
+        # enclosing directory is accessible. Walk links without resolving
+        # the volume itself so an atomic write still targets the linked file.
+        if (sys.platform != "win32"
+                or getattr(error, "winerror", None) != 1005
+                or not os.path.isabs(path)
+                or not os.path.isdir(os.path.dirname(path))):
+            raise
+        return _windows_realpath(path)
+
+
 def canonical_path(path: str, platform: "Platform | None" = None):
     """Return a normalised path suitable for identity comparison.
 
